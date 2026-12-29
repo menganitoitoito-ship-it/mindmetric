@@ -1,0 +1,74 @@
+# Mindmetric
+
+Aplicación web progresiva en español para explorar capacidades cognitivas mediante ejercicios originales. Esta versión guarda sesiones en el navegador y ofrece resultados orientativos. No estima CI ni constituye una evaluación clínica.
+
+## Estado de esta entrega
+
+- Interfaz responsive con modo claro y oscuro.
+- Biblioteca de nueve áreas y evaluación breve equilibrada.
+- Banco local versionado con 200 ejercicios y explicaciones.
+- Corrección automática, dificultad orientativa y límite de tiempo solo para comparaciones de símbolos.
+- Guardado y recuperación local, historial, comparación descriptiva entre sesiones y borrado de datos.
+- Informe con barras, mapa SVG, revisión de respuestas y exportación CSV.
+- Vista de impresión preparada para guardar el informe en PDF desde el navegador.
+- Manifiesto, iconos, caché offline y redirección SPA para Netlify.
+
+El banco, la regla de selección y las puntuaciones todavía no tienen baremos, análisis de fiabilidad ni validación externa. La interfaz lo explica en los puntos donde se presentan resultados.
+
+## Requisitos
+
+- Node.js 20 (ver `.nvmrc`).
+- npm 10 o superior.
+
+## Instalación y desarrollo
+
+```bash
+npm install
+npm run dev
+```
+
+Vite imprime la dirección local en la terminal. La aplicación no requiere cuentas, claves ni servicios externos.
+
+## Comprobaciones
+
+```bash
+npm test
+npm run build
+npm run test:e2e
+npm run test:all
+npm run preview
+```
+
+Vitest valida la clave editorial explícita de los 200 ítems, estructura, composición, adaptación, puntuación y comparación entre sesiones. Playwright prueba Chromium de escritorio y un viewport móvil: PWA/offline, reanudación, resultados, explicaciones, modo oscuro y navegación móvil. El build comprueba tipos estrictos y genera el service worker.
+
+## Publicación
+
+Netlify puede publicar `dist` con `netlify.toml`. GitHub Pages usa `.github/workflows/deploy-pages.yml` y publica automáticamente al actualizar `main`. El workflow define `BASE_PATH` con el nombre del repositorio para que funcionen los recursos, el manifiesto y el service worker bajo una URL de proyecto. No se requieren variables secretas ni dominios personalizados.
+
+## Privacidad
+
+Las respuestas, sesiones y la preferencia visual se guardan con `localStorage` en el navegador. No se envían a una API ni a un servicio de IA. La sección Privacidad permite borrar los datos de Mindmetric. El almacenamiento del navegador no es un sistema cifrado; no conviene usar un perfil compartido si se quiere preservar la confidencialidad.
+
+El producto aún no contiene una política legal revisada, aviso legal ni condiciones de uso formales. El texto de la aplicación describe el piloto, pero no declara cumplimiento legal. Esos documentos deben revisarse antes de una publicación pública.
+
+## Estructura
+
+```text
+src/
+  App.tsx                 Vistas y navegación
+  data/questions.ts       Banco de ítems y validación estructural
+  engine/evaluation.ts    Selección equilibrada y puntuación
+  engine/storage.ts       Persistencia local y borrado
+  engine/types.ts         Modelo de dominio
+  styles.css              Sistema visual, responsive y print
+  engine/evaluation.test.ts
+public/                   Iconos PWA y fallback SPA de Netlify
+docs/                     Arquitectura, puntuación, esquema y calidad
+```
+
+## Decisiones
+
+- React + TypeScript + Vite. El sistema visual usa CSS propio para mantener dependencias pequeñas y controlar accesibilidad/responsive.
+- Gráficos SVG propios y CSV nativo; la generación PDF usa el diálogo de impresión del sistema, evitando una dependencia de PDF en este piloto.
+- Datos locales versionados; no se añade backend hasta que exista una necesidad y una decisión informada sobre privacidad.
+- La adaptación queda documentada como regla del motor, pero la primera versión utiliza conjuntos fijos equilibrados para que las sesiones se puedan comparar con cautela.
