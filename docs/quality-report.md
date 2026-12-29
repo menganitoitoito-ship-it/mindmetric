@@ -21,7 +21,7 @@ La clave explícita comprueba que los datos y el índice de respuesta coinciden;
 
 ## Pendiente antes de publicación pública
 
-- Revisión psicométrica externa, fiabilidad, validez, análisis de ítems y muestras normativas antes de informar percentiles o CI.
+- Revisión psicométrica externa, fiabilidad, validez, análisis de ítems y muestras normativas antes de informar percentiles o un CI válido; el número actual es solo una simulación matemática arbitraria.
 - Revisión jurídica de política de privacidad, aviso legal y condiciones de uso; el piloto no afirma cumplimiento legal.
 - Evaluación clínica, administrativa, creatividad puntuada, comparaciones estadísticas y sincronización de cuenta no están incluidas.
 - Configurar GitHub/Netlify y autorizar publicación/dominio en las cuentas de la propietaria.

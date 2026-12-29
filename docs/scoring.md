@@ -12,7 +12,7 @@ La evaluación completa usa 90 preguntas: diez de cada una de nueve áreas, dist
 - Tiempo: mediana por área y suma descriptiva de tiempos; no resta puntos.
 - La prueba de comparación sí termina la pregunta al superar su tiempo recomendado.
 
-El índice es un porcentaje interno de rendimiento en los ejercicios de la selección. No representa CI, percentil, puntuación tipificada ni comparación con otras personas. Diez ejercicios por área dan más cobertura de contenido que la versión anterior, pero aún no constituyen una estimación psicométrica estable.
+El índice es un porcentaje interno de rendimiento en los ejercicios de la selección. La interfaz también muestra un CI simulado con la regla arbitraria `70 + 0,6 × índice de sesión`; esa cifra no es una medición de CI, percentil ni puntuación tipificada, y no permite comparar personas. Diez ejercicios por área dan más cobertura que la versión anterior, pero no aportan una estimación psicométrica.
 
 ## Regla adaptativa de referencia
 
@@ -20,7 +20,7 @@ El motor expone `nextDifficulty`: dos aciertos seguidos permiten avanzar un nive
 
 ## Desarrollo psicométrico pendiente
 
-Para percentiles/estimaciones hacen falta población objetivo, consentimiento, muestra suficiente y representativa, análisis de dificultad y discriminación de ítems, fiabilidad, validez, intervalos de incertidumbre y revisión profesional. No se debe convertir la puntuación actual a CI.
+El número simulado actual no debe presentarse ni utilizarse como CI real. Para crear una estimación psicométrica harían falta población objetivo, consentimiento, una muestra suficiente y representativa, análisis de ítems, fiabilidad, validez, intervalos de incertidumbre y revisión profesional.
 
 ## Comparación entre sesiones
 
