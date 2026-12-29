@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest'
+import { questions, validateBank } from '../data/questions'
+import { compareResults, createSession, nextDifficulty, scoreSession, selectQuestions } from './evaluation'
+
+describe('banco de preguntas', () => {
+  it('incluye al menos 200 ítems originales con metadatos y respuesta dentro de opciones', () => {
+    expect(questions.length).toBeGreaterThanOrEqual(200)
+    expect(validateBank()).toEqual([])
+    for (const question of questions) {
+      expect(question.correctIndex).toBeGreaterThanOrEqual(0)
+      expect(question.correctIndex).toBeLessThan(question.options.length)
+      expect(question.explanation.length).toBeGreaterThan(10)
+      expect(question.difficultyRationale.length).toBeGreaterThan(10)
+    }
+  })
+})
+
+describe('composición y puntuación', () => {
+  it('compone una evaluación completa con cobertura equilibrada por dominio', () => {
+    const selected = selectQuestions('complete', undefined, 'fixed-test')
+    expect(selected).toHaveLength(18)
+    expect(new Set(selected.map((q) => q.domain)).size).toBe(9)
+    expect(new Set(selected.map((q) => q.id)).size).toBe(18)
+  })
+  it('mantiene las soluciones del bloque numérico según una tabla de comprobación', () => {
+    const expected = ['16','162','25','65','2','23','1','26','720','31','37','6,25','67','29','4','54','1440','0','38','8']
+    const numeric = questions.filter((question) => question.domain === 'numeric')
+    expect(numeric).toHaveLength(expected.length)
+    expect(numeric.map((question) => question.options[question.correctIndex])).toEqual(expected)
+  })
+  it('compara precisión entre sesiones solo en dominios comunes', () => {
+    const item = questions.find((question) => question.domain === 'numeric')!
+    const previousSession = createSession([item], 'Anterior')
+    previousSession.answers = [{ questionId: item.id, selectedIndex: (item.correctIndex + 1) % item.options.length, elapsedMs: 2000 }]
+    const currentSession = createSession([item], 'Actual')
+    currentSession.answers = [{ questionId: item.id, selectedIndex: item.correctIndex, elapsedMs: 3000 }]
+    expect(compareResults(scoreSession(currentSession), scoreSession(previousSession))).toEqual([{ domain: 'numeric', previous: 0, current: 100, difference: 100 }])
+  })
+  it('aplica los límites de la regla adaptativa documentada', () => {
+    const item = questions[0]
+    expect(nextDifficulty(item, true, 0)).toBe(0)
+    expect(nextDifficulty(item, true, 1)).toBe(1)
+    expect(nextDifficulty(item, false, 1)).toBe(0)
+  })
+  it('calcula precisión sin penalizar el tiempo de respuesta', () => {
+    const picked = selectQuestions('domain', 'numeric', 'score-test').slice(0, 2)
+    const session = createSession(picked, 'Prueba')
+    session.answers = [
+      { questionId: picked[0].id, selectedIndex: picked[0].correctIndex, elapsedMs: 1800 },
+      { questionId: picked[1].id, selectedIndex: (picked[1].correctIndex + 1) % picked[1].options.length, elapsedMs: 9000 }
+    ]
+    const result = scoreSession(session, picked)
+    expect(result.domains[0].accuracy).toBe(50)
+    expect(result.domains[0].medianMs).toBe(5400)
+  })
+})
+
+describe('ledger editorial de respuestas', () => {
+  const expected: Partial<Record<import('./types').DomainId, string[]>> = {
+    numeric: ['16','162','25','65','2','23','1','26','720','31','37','6,25','67','29','4','54','1440','0','38','8'],
+    verbal: [
+      'temperatura','duradero','edificio','hipótesis','ambos organizan información para consultarla','libro','introducir una distinción sutil','lluvia intensa — inundación','observar pequeño','Se pospuso la decisión a la espera de información.','temerario','el bronce es una aleación que contiene cobre','deducir algo a partir de indicios','flor','el editor revisa y prepara el manuscrito para su publicación','instrumento','La distancia no fue el único factor del tiempo de viaje.','colador — separar sólidos de líquidos','admite más de una interpretación','el borrador puede revisarse para producir la versión final'
+    ],
+    logical: [
+      'N4 tiene ventanas.','La pieza A no es opaca.','El sensor no se activó.','No se sabe si algún libro de poesía es traducción.','El informe 12 tiene firma.','P no es urgente.','No se puede asegurar que algún roble pierda hojas en otoño.','El turno B no es nocturno.','No se puede saber si Ana reservó la sala.','X no es un metal.','La llave B lo abre.','El camino del lago no está señalizado.','No está cifrado.','Algunos asistentes no aparcaron en el patio.','No se puede determinar si M pertenece al lote C.','T no estaba bloqueada.','No se sabe si se superó el umbral.','K está actualizado.','Algunos vehículos eléctricos llevan etiqueta.','El servidor no está en mantenimiento.',
+      'No','Sí','No garantiza que salga hoy.','No','No se activa por esa condición.','No se cumple la condición de ganar descrita.','C','La regla no exige envío especial por peso.','No se publica todavía.','La regla no permite asegurar que el pasillo esté oscuro.','Marta','No','No se puede determinar si está seco.','No','Puede congelarse.','el tranvía','Aún no se alcanza el umbral indicado.','No','Es resistente.','Z'
+    ],
+    memory: [
+      '2 – 9 – 4','B – D – G','1, 3, 6, 8','7 – 3 – 9','2','cuadrado – triángulo – círculo','1 – 5','I – U – E','segunda','14','A – M – R','9 – 6 – 3','azul','4 – 12 – 6','B – P – L – T – Z','1 y 8','8 – 2 – 6','nube','12','H'
+    ],
+    attention: [
+      '3','8','△','3','7','2','2','S','3','ef','5','3','correr','6–5','3','triángulo','40','3','K4N','casa'
+    ],
+    speed: ['Sí','No','Sí','No','Sí','No','Sí','No','Sí','No','Sí','No','Sí','No','Sí','No','Sí','No','Sí','Sí'],
+    abstract: [
+      '★◇','rellena','cuatro','cuadrado','←','hexágono','●○','3 rayas y 4 puntos','▲','mitad','4 puntos y 0 líneas','○','↖','grande','ocho marcos','○ lleno','vuelve arriba','9','////','arriba derecha'
+    ],
+    spatial: [
+      'este','se invierte izquierda-derecha','esquina inferior derecha','borde superior derecho','A','noreste','izquierdo y derecho','abajo','noreste','arriba y abajo','al frente','una casilla al este','sur','forma y orientación','suroeste','4','noreste','permanece igual','ninguno','sur'
+    ],
+    flexibility: [
+      'después de M','de qué material está hecho cada objeto','resta','martes y jueves','fabricada','12','longitud escrita','su función','4 y 6','el color','mapa','probar otra representación del problema','cantidad de lados','el material de cada objeto','la fecha','detenerse','un gato','invertir el orden','cómo se sienten al tacto','identificar cuál regla está activa antes de responder'
+    ]
+  }
+  it('coincide en los 200 ítems con la clave editorial explícita', () => {
+    for (const [domain, key] of Object.entries(expected)) {
+      const authored = questions.filter((question) => question.domain === domain)
+      expect(authored.map((question) => question.options[question.correctIndex]), domain).toEqual(key)
+    }
+    expect(Object.values(expected).reduce((sum, items) => sum + (items?.length ?? 0), 0)).toBe(200)
+  })
+})
