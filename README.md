@@ -6,14 +6,14 @@ Aplicación web progresiva en español para explorar capacidades cognitivas medi
 
 - Interfaz responsive con modo claro y oscuro.
 - Biblioteca de nueve áreas y evaluación breve equilibrada.
-- Banco local versionado con 200 ejercicios y explicaciones.
+- Banco local versionado con 2.000 ejercicios: 200 preguntas base y 1.800 formas paralelas generadas por reglas, todas con explicación.
 - Corrección automática, dificultad orientativa y límite de tiempo solo para comparaciones de símbolos.
 - Guardado y recuperación local, historial, comparación descriptiva entre sesiones y borrado de datos.
 - Informe con barras, mapa SVG, revisión de respuestas y exportación CSV.
 - Vista de impresión preparada para guardar el informe en PDF desde el navegador.
 - Manifiesto, iconos, caché offline y redirección SPA para Netlify.
 
-El banco, la regla de selección y las puntuaciones todavía no tienen baremos, análisis de fiabilidad ni validación externa. La interfaz lo explica en los puntos donde se presentan resultados.
+La evaluación completa presenta 90 preguntas (10 por cada una de 9 áreas); una prueba individual presenta 10. Las formas generadas amplían los valores y enunciados, pero no convierten el banco en un instrumento validado. No hay baremos, análisis de fiabilidad ni validación externa.
 
 ## Requisitos
 
@@ -39,7 +39,7 @@ npm run test:all
 npm run preview
 ```
 
-Vitest valida la clave editorial explícita de los 200 ítems, estructura, composición, adaptación, puntuación y comparación entre sesiones. Playwright prueba Chromium de escritorio y un viewport móvil: PWA/offline, reanudación, resultados, explicaciones, modo oscuro y navegación móvil. El build comprueba tipos estrictos y genera el service worker.
+Vitest valida la clave editorial explícita de las 200 preguntas base, el banco de 2.000, la composición de 90 preguntas, puntuación y comparación entre sesiones. Playwright prueba Chromium de escritorio y un viewport móvil: PWA/offline, reanudación, resultados, explicaciones, modo oscuro y navegación móvil. El build comprueba tipos estrictos y genera el service worker.
 
 ## Publicación
 
