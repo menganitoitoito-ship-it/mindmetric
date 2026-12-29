@@ -1,4 +1,5 @@
 import type { Difficulty, DomainId, Question } from '../engine/types'
+import { generatedQuestions } from './generated'
 
 // Items authored for Mindmetric. The bank is local, versioned data; it is not derived from commercial tests.
 type Seed = [string, string, string, string, string]
@@ -252,9 +253,9 @@ add('logical', 'Condiciones y decisiones', [
  ['La opción X cuesta menos que Y y más que Z. ¿Cuál cuesta menos?', 'Z', 'X', 'Y', 'El orden de menor a mayor es Z, X, Y.']
 ], 40)
 
-export const questions = bank
+export const questions = [...bank, ...generatedQuestions]
 export const questionById = new Map(questions.map((question) => [question.id, question]))
-export const bankVersion = '2026.1'
+export const bankVersion = '2026.2'
 export function validateBank(items: Question[] = questions): string[] {
   const errors: string[] = []
   const ids = new Set<string>()
