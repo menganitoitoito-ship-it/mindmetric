@@ -11,7 +11,7 @@
 
 ## Flujo
 
-1. La composición completa escoge dos ejercicios por área, uno inicial y otro intermedio, y los intercala. Una prueba individual escoge diez ejercicios: tres iniciales, tres intermedios y cuatro avanzados.
+1. La evaluación completa escoge diez ejercicios por área (tres iniciales, tres intermedios y cuatro avanzados) y los intercala. Una prueba individual usa la misma distribución en una sola área.
 2. Cada respuesta se escribe en la sesión activa local. La comparación de símbolos tiene un límite propio; el resto no descuenta por tiempo.
 3. Al concluir, se guarda la sesión y se calcula precisión por área, mediana descriptiva del tiempo y media de precisión por dominio con datos.
 4. CSV se genera localmente. El informe PDF se obtiene mediante “Guardar informe PDF” y el diálogo imprimir/guardar del navegador. La comparación entre sesiones usa solo dominios presentes en ambas y comunica cambios descriptivos de precisión.

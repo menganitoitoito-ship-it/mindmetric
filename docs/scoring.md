@@ -2,7 +2,7 @@
 
 ## Composición actual
 
-La evaluación breve usa 18 preguntas: dos de cada una de nueve áreas. La selección completa se compone por niveles de entrada e intermedio y se intercala para repartir el cambio de tarea. Una evaluación de área usa diez preguntas distribuidas 3/3/4 entre los niveles de entrada, intermedio y avanzado. Una semilla de sesión permite composición reproducible.
+La evaluación completa usa 90 preguntas: diez de cada una de nueve áreas, distribuidas 3/3/4 entre iniciación, intermedio y avanzado. La selección se intercala por área para repartir el cambio de tarea. Una evaluación individual usa diez preguntas de una sola área con la misma distribución. Una semilla de sesión permite composición reproducible.
 
 ## Cálculo
 
@@ -12,7 +12,7 @@ La evaluación breve usa 18 preguntas: dos de cada una de nueve áreas. La selec
 - Tiempo: mediana por área y suma descriptiva de tiempos; no resta puntos.
 - La prueba de comparación sí termina la pregunta al superar su tiempo recomendado.
 
-El índice es un porcentaje interno de rendimiento en los ejercicios de la selección. No representa CI, percentil, puntuación tipificada ni comparación con otras personas. Dos ejercicios por área sirven como resumen exploratorio, no como estimación estable.
+El índice es un porcentaje interno de rendimiento en los ejercicios de la selección. No representa CI, percentil, puntuación tipificada ni comparación con otras personas. Diez ejercicios por área dan más cobertura de contenido que la versión anterior, pero aún no constituyen una estimación psicométrica estable.
 
 ## Regla adaptativa de referencia
 

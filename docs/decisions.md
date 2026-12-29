@@ -6,6 +6,6 @@
 - Se usa CSS propio en lugar de Tailwind para limitar el árbol de dependencias inicial y controlar la interfaz completa.
 - Se implementa persistencia local primero; las respuestas no se envían a servicios externos.
 - Se crean gráficos SVG locales y CSV; la salida PDF usa el diálogo de impresión y evita cargar un generador adicional.
-- La evaluación completa usa dos ejercicios por dominio para ser breve. Es una composición exploratoria, no un instrumento psicométrico.
+- La evaluación completa usa diez ejercicios por cada uno de nueve dominios. La biblioteca suma 200 preguntas base y 1.800 formas paralelas generadas por reglas; el banco y la puntuación continúan siendo exploratorios, no normados.
 - La aplicación no incluye una ruta admin de fachada. Un panel real requeriría autenticación y autorización de backend.
 - El despliegue no se inicia desde el proyecto. Netlify/GitHub y el dominio necesitan configuración autorizada por la propietaria.

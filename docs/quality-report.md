@@ -11,7 +11,7 @@
 
 Vitest compara la respuesta marcada de los 200 ítems con una clave editorial explícita, además de revisar estructura, duplicados, explicación, composición de nueve áreas, regla de adaptación, tiempo, precisión y diferencia entre sesiones.
 
-Playwright prueba Chromium de escritorio y el viewport emulado Pixel 7. Verifica manifiesto/iconos, service worker y navegación offline, guardado/reanudación, realización de una prueba por área, informe con explicaciones, modo oscuro, navegación y ancho móvil, y evaluación completa con nueve áreas. La suite E2E incluye una revisión de errores JavaScript no capturados en evaluación completa.
+Playwright prueba Chromium de escritorio y el viewport emulado Pixel 7. Verifica manifiesto/iconos, service worker y navegación offline, guardado/reanudación, realización de una prueba por área, informe con explicaciones, modo oscuro, navegación y ancho móvil, y evaluación completa de 90 preguntas con nueve áreas. La suite E2E incluye una revisión de errores JavaScript no capturados durante la evaluación completa.
 
 La primera pasada reveló una expectativa errónea en una serie (26, no 56); la clave y la prueba se corrigieron. También se ajustaron la selección de nivel individual, el aislamiento de Vitest frente a Playwright y la escritura de artefactos de navegador en un disco casi lleno. Las últimas ejecuciones quedaron satisfactorias.
 
