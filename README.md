@@ -1,6 +1,6 @@
 # Mindmetric
 
-Aplicación web progresiva en español para explorar capacidades cognitivas mediante ejercicios originales. Esta versión guarda sesiones en el navegador y ofrece resultados orientativos. No estima CI ni constituye una evaluación clínica.
+Aplicación web progresiva en español para explorar capacidades cognitivas mediante ejercicios originales. Esta versión guarda sesiones en el navegador y ofrece resultados orientativos. Muestra un CI simulado con una conversión matemática arbitraria, sin validez psicométrica ni uso clínico.
 
 ## Estado de esta entrega
 
@@ -13,7 +13,7 @@ Aplicación web progresiva en español para explorar capacidades cognitivas medi
 - Vista de impresión preparada para guardar el informe en PDF desde el navegador.
 - Manifiesto, iconos, caché offline y redirección SPA para Netlify.
 
-La evaluación completa presenta 90 preguntas (10 por cada una de 9 áreas); una prueba individual presenta 10. Las formas generadas amplían los valores y enunciados, pero no convierten el banco en un instrumento validado. No hay baremos, análisis de fiabilidad ni validación externa.
+La evaluación completa presenta 90 preguntas (10 por cada una de 9 áreas); una prueba individual presenta 10. El CI simulado se calcula como 70 + 0,6 × índice de sesión y solo sirve como número de demostración: no es una estimación real. No hay baremos, análisis de fiabilidad ni validación externa.
 
 ## Requisitos
 
