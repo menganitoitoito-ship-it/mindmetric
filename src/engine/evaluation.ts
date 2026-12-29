@@ -8,36 +8,28 @@ function stableHash(value: string) {
   return hash >>> 0
 }
 
-/** Deterministic, difficulty-balanced composition. Full evaluations contain two items per domain. */
+/** Deterministic, difficulty-balanced composition. Full evaluations contain ten items per domain. */
 export function selectQuestions(mode: 'complete' | 'domain', selectedDomain?: DomainId, seed = String(Date.now())): Question[] {
-  const chosen: Question[] = []
   const targetDomains = mode === 'complete' ? domains.map((d) => d.id) : [selectedDomain ?? 'logical']
+  const perDomain = new Map<DomainId, Question[]>()
   for (const domain of targetDomains) {
-    const pool = questions.filter((q) => q.domain === domain && q.source === 'scored')
+    const pool = questions.filter((q) => q.domain === domain && q.source !== 'practice')
     const ordered = [...pool].sort((a, b) => {
       const levelDiff = levelRank[a.difficulty] - levelRank[b.difficulty]
       return levelDiff || stableHash(`${seed}:${a.id}`) - stableHash(`${seed}:${b.id}`)
     })
-    const take = mode === 'complete' ? 2 : 10
-    if (ordered.length < take) throw new Error(`No hay suficientes preguntas puntuables para ${domain}`)
-    if (mode === 'complete') {
-      chosen.push(ordered[1], ordered[Math.min(10, ordered.length - 1)])
-    } else {
-      const buckets = [0, 1, 2].map((rank) => ordered.filter((q) => levelRank[q.difficulty] === rank))
-      const counts = [3, 3, 4]
-      buckets.forEach((bucket, rank) => chosen.push(...bucket.slice(0, counts[rank])))
-    }
+    const buckets = [0, 1, 2].map((rank) => ordered.filter((q) => levelRank[q.difficulty] === rank))
+    const selected = [
+      ...buckets[0].slice(0, 3),
+      ...buckets[1].slice(0, 3),
+      ...buckets[2].slice(0, 4)
+    ]
+    if (selected.length !== 10) throw new Error(`No hay diez preguntas puntuables suficientes para ${domain}`)
+    perDomain.set(domain, selected)
   }
-  // Interleave domains while preserving the planned coverage.
-  if (mode === 'complete') {
-    const interleaved: Question[] = []
-    for (let i = 0; i < 2; i++) targetDomains.forEach((domain) => {
-      const item = chosen.find((q, idx) => q.domain === domain && idx >= 0 && !interleaved.includes(q) && (i === 0 ? levelRank[q.difficulty] <= 1 : true))
-      if (item) interleaved.push(item)
-    })
-    return interleaved.length === chosen.length ? interleaved : chosen
-  }
-  return chosen
+  const interleaved: Question[] = []
+  for (let index = 0; index < 10; index++) targetDomains.forEach((domain) => interleaved.push(perDomain.get(domain)![index]))
+  return interleaved
 }
 
 export function nextDifficulty(current: Question, correct: boolean, streak: number): number {

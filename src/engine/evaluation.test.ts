@@ -3,8 +3,9 @@ import { questions, validateBank } from '../data/questions'
 import { compareResults, createSession, nextDifficulty, scoreSession, selectQuestions } from './evaluation'
 
 describe('banco de preguntas', () => {
-  it('incluye al menos 200 ítems originales con metadatos y respuesta dentro de opciones', () => {
-    expect(questions.length).toBeGreaterThanOrEqual(200)
+  it('incluye 2000 ítems con metadatos y respuesta dentro de opciones', () => {
+    expect(questions).toHaveLength(2000)
+    expect(questions.filter((question) => question.source === 'generated')).toHaveLength(1800)
     expect(validateBank()).toEqual([])
     for (const question of questions) {
       expect(question.correctIndex).toBeGreaterThanOrEqual(0)
@@ -18,13 +19,13 @@ describe('banco de preguntas', () => {
 describe('composición y puntuación', () => {
   it('compone una evaluación completa con cobertura equilibrada por dominio', () => {
     const selected = selectQuestions('complete', undefined, 'fixed-test')
-    expect(selected).toHaveLength(18)
+    expect(selected).toHaveLength(90)
     expect(new Set(selected.map((q) => q.domain)).size).toBe(9)
-    expect(new Set(selected.map((q) => q.id)).size).toBe(18)
+    expect(new Set(selected.map((q) => q.id)).size).toBe(90)
   })
   it('mantiene las soluciones del bloque numérico según una tabla de comprobación', () => {
     const expected = ['16','162','25','65','2','23','1','26','720','31','37','6,25','67','29','4','54','1440','0','38','8']
-    const numeric = questions.filter((question) => question.domain === 'numeric')
+    const numeric = questions.filter((question) => question.domain === 'numeric' && question.source === 'scored')
     expect(numeric).toHaveLength(expected.length)
     expect(numeric.map((question) => question.options[question.correctIndex])).toEqual(expected)
   })
@@ -84,7 +85,7 @@ describe('ledger editorial de respuestas', () => {
   }
   it('coincide en los 200 ítems con la clave editorial explícita', () => {
     for (const [domain, key] of Object.entries(expected)) {
-      const authored = questions.filter((question) => question.domain === domain)
+      const authored = questions.filter((question) => question.domain === domain && question.source === 'scored')
       expect(authored.map((question) => question.options[question.correctIndex]), domain).toEqual(key)
     }
     expect(Object.values(expected).reduce((sum, items) => sum + (items?.length ?? 0), 0)).toBe(200)

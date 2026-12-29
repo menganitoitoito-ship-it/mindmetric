@@ -13,7 +13,7 @@ export type Question = {
   capability: string
   scoring: string
   difficultyRationale: string
-  source: 'scored' | 'practice'
+  source: 'scored' | 'practice' | 'generated'
 }
 export type Answer = { questionId: string; selectedIndex: number | null; elapsedMs: number }
 export type Session = { id: string; startedAt: string; completedAt?: string; title: string; answers: Answer[]; questionIds: string[]; interrupted?: boolean }
