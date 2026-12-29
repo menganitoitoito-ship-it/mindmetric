@@ -4,8 +4,8 @@ La revisión integral, los hallazgos con gravedad, los límites psicométricos y
 
 ## Última ejecución
 
-- `npm test`: 10/10 pruebas superadas.
-- `npm run build`: superado; se generaron 14 recursos precacheados para la PWA.
+- `npm test`: 12/12 pruebas superadas, incluidas las claves de 40 ejercicios numéricos nuevos y la diversidad de las sesiones.
+- `npm run build`: superado; se generaron 14 recursos precacheados para la PWA (292,77 KiB).
 - `npm run test:e2e`: 14 pasadas y 2 omitidas por perfil de viewport contrario, sobre 16 casos entre Chromium escritorio y móvil emulado.
 - `npm audit`: 0 vulnerabilidades conocidas.
 

@@ -19,11 +19,31 @@ export function selectQuestions(mode: 'complete' | 'domain', selectedDomain?: Do
       return levelDiff || stableHash(`${seed}:${a.id}`) - stableHash(`${seed}:${b.id}`)
     })
     const buckets = [0, 1, 2].map((rank) => ordered.filter((q) => levelRank[q.difficulty] === rank))
-    const selected = [
-      ...buckets[0].slice(0, 3),
-      ...buckets[1].slice(0, 3),
-      ...buckets[2].slice(0, 4)
-    ]
+    const selected: Question[] = []
+    const usedSubcategories = new Set<string>()
+    for (const [rank, count] of [3, 3, 4].entries()) {
+      let candidates = buckets[rank]
+      // The numeric advanced block is intentionally drawn from the four newer problem formats.
+      if (domain === 'numeric' && rank === 2) candidates = candidates.filter((q) => /^numeric-gen-02(?:0[1-9]|[1-3]\d|40)$/.test(q.id))
+      const fresh = candidates.filter((q) => !usedSubcategories.has(q.subcategory))
+      const freshCategories = new Set(fresh.map((q) => q.subcategory))
+      if (freshCategories.size >= count) candidates = fresh
+      const groups = new Map<string, Question[]>()
+      for (const question of candidates) groups.set(question.subcategory, [...(groups.get(question.subcategory) ?? []), question])
+      const orderedGroups = [...groups.entries()]
+        .sort(([a], [b]) => stableHash(`${seed}:${domain}:${rank}:${a}`) - stableHash(`${seed}:${domain}:${rank}:${b}`))
+        .map(([, group]) => group.sort((a, b) => stableHash(`${seed}:${a.id}`) - stableHash(`${seed}:${b.id}`)))
+      if (!orderedGroups.length) throw new Error(`No hay preguntas de nivel ${rank} suficientes para ${domain}`)
+      const picked: Question[] = []
+      for (let round = 0; picked.length < count; round++) {
+        for (const group of orderedGroups) {
+          if (picked.length === count) break
+          if (group[round]) picked.push(group[round])
+        }
+      }
+      selected.push(...picked)
+      picked.forEach((question) => usedSubcategories.add(question.subcategory))
+    }
     if (selected.length !== 10) throw new Error(`No hay diez preguntas puntuables suficientes para ${domain}`)
     perDomain.set(domain, selected)
   }

@@ -255,7 +255,7 @@ add('logical', 'Condiciones y decisiones', [
 
 export const questions = [...bank, ...generatedQuestions]
 export const questionById = new Map(questions.map((question) => [question.id, question]))
-export const bankVersion = '2026.2'
+export const bankVersion = '2026.3'
 export function validateBank(items: Question[] = questions): string[] {
   const errors: string[] = []
   const ids = new Set<string>()

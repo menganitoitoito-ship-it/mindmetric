@@ -4,9 +4,9 @@ import { domains } from './types'
 import { compareResults, createSession, nextDifficulty, scoreSession, selectQuestions } from './evaluation'
 
 describe('banco de preguntas', () => {
-  it('incluye 2000 ítems con metadatos y respuesta dentro de opciones', () => {
-    expect(questions).toHaveLength(2000)
-    expect(questions.filter((question) => question.source === 'generated')).toHaveLength(1800)
+  it('incluye 2040 ítems con metadatos y respuesta dentro de opciones', () => {
+    expect(questions).toHaveLength(2040)
+    expect(questions.filter((question) => question.source === 'generated')).toHaveLength(1840)
     expect(validateBank()).toEqual([])
     for (const question of questions) {
       expect(question.options).toHaveLength(4)
@@ -19,7 +19,7 @@ describe('banco de preguntas', () => {
     expect(questions.filter((question) => question.source === 'scored')).toHaveLength(200)
     for (const domain of domains) {
       expect(questions.filter((question) => question.domain === domain.id && question.source === 'scored')).toHaveLength(domain.id === 'logical' ? 40 : 20)
-      expect(questions.filter((question) => question.domain === domain.id && question.source === 'generated')).toHaveLength(200)
+      expect(questions.filter((question) => question.domain === domain.id && question.source === 'generated')).toHaveLength(domain.id === 'numeric' ? 240 : 200)
     }
   })
   it('rechaza enunciados repetidos tras normalizar acentos y puntuación', () => {
@@ -48,6 +48,37 @@ describe('composición y puntuación', () => {
     expect(numeric).toHaveLength(expected.length)
     expect(numeric.map((question) => question.options[question.correctIndex])).toEqual(expected)
   })
+  it('incluye cuatro familias numéricas avanzadas y comprueba sus claves', () => {
+    const advanced = questions.filter((question) => question.domain === 'numeric' && question.source === 'generated' && question.difficulty === 'avanzado' && question.id >= 'numeric-gen-0201' && question.id <= 'numeric-gen-0240')
+    expect(advanced).toHaveLength(40)
+    expect(new Set(advanced.map((question) => question.subcategory))).toEqual(new Set([
+      'Series intercaladas', 'Porcentajes encadenados', 'Ecuaciones de varios pasos', 'Problemas con varias operaciones'
+    ]))
+    for (const question of advanced) {
+      const local = Number(question.id.slice(-4)) - 201
+      let expected: number
+      if (local < 10) expected = (2 + local) + 3 * (2 + local % 3)
+      else if (local < 20) {
+        const index = local - 10
+        const price = 200 + index * 20
+        const firstDiscount = 10 + (index % 4) * 5
+        const secondDiscount = 5 + (index % 3) * 5
+        const afterFirstCents = Math.round(price * 100 * (100 - firstDiscount) / 100)
+        const finalCents = Math.round(afterFirstCents * (100 - secondDiscount) / 100)
+        expect(question.options[question.correctIndex]).toBe(`€${(finalCents / 100).toFixed(2)}`)
+        continue
+      } else if (local < 30) {
+        const index = local - 20
+        expected = 6 + index
+      }
+      else {
+        const index = local - 30
+        const total = (4 + index) * (7 + (index % 5) * 4)
+        expected = total + (4 + (index % 4) * 3) - (8 + (index % 3) * 5)
+      }
+      expect(question.options[question.correctIndex]).toBe(String(expected))
+    }
+  })
   it('compara precisión entre sesiones solo en dominios comunes', () => {
     const item = questions.find((question) => question.domain === 'numeric')!
     const previousSession = createSession([item], 'Anterior')
@@ -72,6 +103,15 @@ describe('composición y puntuación', () => {
     const result = scoreSession(session, picked)
     expect(result.domains[0].accuracy).toBe(50)
     expect(result.domains[0].medianMs).toBe(5400)
+  })
+  it('distribuye las diez preguntas numéricas entre diez subcategorías', () => {
+    const selected = selectQuestions('domain', 'numeric', 'numeric-variety')
+    expect(selected).toHaveLength(10)
+    expect(new Set(selected.map((question) => question.subcategory)).size).toBe(10)
+    expect(selected.filter((question) => question.difficulty === 'iniciación')).toHaveLength(3)
+    expect(selected.filter((question) => question.difficulty === 'intermedio')).toHaveLength(3)
+    expect(selected.filter((question) => question.difficulty === 'avanzado')).toHaveLength(4)
+    expect(selected.filter((question) => question.difficulty === 'avanzado').every((question) => question.id >= 'numeric-gen-0201' && question.id <= 'numeric-gen-0240')).toBe(true)
   })
   it('ignora respuestas duplicadas al puntuar una pregunta', () => {
     const item = questions.find((question) => question.domain === 'numeric')!

@@ -6,7 +6,7 @@ Aplicación web progresiva en español para explorar capacidades cognitivas medi
 
 - Interfaz responsive con modo claro y oscuro.
 - Biblioteca de nueve áreas y evaluación breve equilibrada.
-- Banco local versionado con 2.000 ejercicios: 200 preguntas base y 1.800 variantes generadas por reglas. Su equivalencia no está comprobada.
+- Banco local versionado con 2.040 ejercicios: 200 preguntas base y 1.840 variantes generadas por reglas. En el área numérica hay series, porcentajes, ecuaciones y problemas de varias operaciones; la selección de diez ejercicios reparte las preguntas entre subcategorías. Su equivalencia no está comprobada.
 - Corrección automática, niveles editoriales sin calibración empírica y límite de tiempo solo para comparaciones de símbolos.
 - Guardado y recuperación local, historial, comparación descriptiva entre sesiones y borrado de datos.
 - Informe con barras, mapa SVG, revisión de respuestas y exportación CSV.

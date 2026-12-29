@@ -31,7 +31,7 @@ function generatedDistractors(domain: DomainId, correct: string): string[] {
   return []
 }
 
-function item(domain: DomainId, index: number, subcategory: string, prompt: string, correct: string, wrong: string[], explanation: string, seconds = 35) {
+function item(domain: DomainId, index: number, subcategory: string, prompt: string, correct: string, wrong: string[], explanation: string, seconds = 35, assignedLevel?: Difficulty) {
   const choices = [...new Set([correct, ...wrong])]
   for (const candidate of generatedDistractors(domain, correct)) {
     if (choices.length === 4) break
@@ -41,7 +41,7 @@ function item(domain: DomainId, index: number, subcategory: string, prompt: stri
   const shift = (index * 3 + domain.length) % 4
   const options = choices.slice(0, 4)
   const rotated = options.slice(shift).concat(options.slice(0, shift))
-  const level: Difficulty = index % 10 < 3 ? 'iniciación' : index % 10 < 6 ? 'intermedio' : 'avanzado'
+  const level: Difficulty = assignedLevel ?? (index % 10 < 3 ? 'iniciación' : index % 10 < 6 ? 'intermedio' : 'avanzado')
   generated.push({
     id: `${domain}-gen-${String(index + 1).padStart(4, '0')}`,
     domain,
@@ -54,7 +54,7 @@ function item(domain: DomainId, index: number, subcategory: string, prompt: stri
     recommendedSeconds: seconds,
     capability: subcategory,
     scoring: '1 punto por respuesta correcta; 0 puntos por respuesta incorrecta o sin responder. El tiempo se registra aparte.',
-    difficultyRationale: level === 'iniciación' ? 'Requiere aplicar una regla sencilla.' : level === 'intermedio' ? 'Requiere combinar varias pistas o pasos.' : 'Requiere mantener y cambiar una regla con precisión.',
+    difficultyRationale: level === 'iniciación' ? 'Requiere aplicar una regla sencilla.' : level === 'intermedio' ? 'Requiere reconocer una relación y ejecutar varios pasos.' : 'Integra más de una relación o exige invertir una operación.',
     source: 'generated'
   })
 }
@@ -70,7 +70,7 @@ function addNumeric() {
       const step = 2 + v % 11
       const seq = Array.from({ length: 5 }, (_, n) => start + n * step)
       const answer = start + 5 * step
-      item('numeric', i, 'Series aritméticas', `Continúa la serie: ${seq.join(', ')}, …`, String(answer), near(answer, [1, -1, step]), `La serie suma ${step} en cada paso: ${seq[4]} + ${step} = ${answer}.`, 30)
+      item('numeric', i, 'Series aritméticas', `Continúa la serie: ${seq.join(', ')}, …`, String(answer), near(answer, [1, -1, step]), `La serie suma ${step} en cada paso: ${seq[4]} + ${step} = ${answer}.`, 30, 'iniciación')
     } else if (kind === 1) {
       const start = 3 + v
       const firstGap = 1 + v % 5
@@ -78,26 +78,65 @@ function addNumeric() {
       let gap = firstGap
       while (seq.length < 5) { seq.push(seq.at(-1)! + gap); gap++ }
       const answer = seq[4] + gap
-      item('numeric', i, 'Diferencias crecientes', `¿Qué número sigue? ${seq.join(', ')}, …`, String(answer), near(answer), `Las diferencias aumentan de una en una; la siguiente suma es ${gap}.`, 35)
+      item('numeric', i, 'Diferencias crecientes', `¿Qué número sigue? ${seq.join(', ')}, …`, String(answer), near(answer), `Las diferencias aumentan de una en una; la siguiente suma es ${gap}.`, 35, 'intermedio')
     } else if (kind === 2) {
       const start = 2 + Math.floor(v / 3)
       const factor = 2 + v % 3
       const seq = Array.from({ length: 5 }, (_, n) => start * factor ** n)
       const answer = seq[4] * factor
-      item('numeric', i, 'Multiplicación', `Completa la serie: ${seq.join(', ')}, …`, String(answer), [String(answer + factor), String(answer - start), String(answer + 1)], `Cada término se multiplica por ${factor}; ${seq[4]} × ${factor} = ${answer}.`, 30)
+      item('numeric', i, 'Multiplicación', `Completa la serie: ${seq.join(', ')}, …`, String(answer), [String(answer + factor), String(answer - start), String(answer + 1)], `Cada término se multiplica por ${factor}; ${seq[4]} × ${factor} = ${answer}.`, 30, 'iniciación')
     } else if (kind === 3) {
       const start = 30 + v
       const plus = 2 + v % 8
       const minus = 1 + v % 5
       const seq = [start, start + plus, start + plus - minus, start + 2 * plus - minus, start + 2 * plus - 2 * minus]
       const answer = seq[4] + plus
-      item('numeric', i, 'Reglas alternas', `¿Qué número completa la serie? ${seq.join(', ')}, …`, String(answer), [String(answer - 1), String(answer + minus), String(answer - plus)], `Se alterna sumar ${plus} y restar ${minus}; ahora corresponde sumar ${plus}.`, 35)
+      item('numeric', i, 'Reglas alternas', `¿Qué número completa la serie? ${seq.join(', ')}, …`, String(answer), [String(answer - 1), String(answer + minus), String(answer - plus)], `Se alterna sumar ${plus} y restar ${minus}; ahora corresponde sumar ${plus}.`, 35, 'intermedio')
     } else {
       const n = 2 + v
       const seq = Array.from({ length: 5 }, (_, offset) => (n + offset) ** 2)
       const answer = (n + 5) ** 2
-      item('numeric', i, 'Cuadrados consecutivos', `Continúa: ${seq.join(', ')}, …`, String(answer), [String(answer - 1), String(answer + 1), String((n + 4) ** 2 + 2)], `Son cuadrados consecutivos; el siguiente es ${n + 5}² = ${answer}.`, 35)
+      item('numeric', i, 'Cuadrados consecutivos', `Continúa: ${seq.join(', ')}, …`, String(answer), [String(answer - 1), String(answer + 1), String((n + 4) ** 2 + 2)], `Son cuadrados consecutivos; el siguiente es ${n + 5}² = ${answer}.`, 35, 'intermedio')
     }
+  }
+
+  for (let local = 0; local < 10; local++) {
+    const a = 2 + local
+    const b = a + 25 + local
+    const oddStep = 2 + local % 3
+    const evenStep = 3 + local % 4
+    const interleaved = [a, b, a + oddStep, b + evenStep, a + 2 * oddStep, b + 2 * evenStep]
+    const nextOdd = a + 3 * oddStep
+    item('numeric', 200 + local, 'Series intercaladas', `¿Qué número sigue? ${interleaved.join(', ')}, …`, String(nextOdd), [String(b + 3 * evenStep), String(nextOdd - 1), String(nextOdd + 1)], `Hay dos series intercaladas: las posiciones impares suman ${oddStep} (${a}, ${a + oddStep}, ${a + 2 * oddStep}, ${nextOdd}); las pares suman ${evenStep}.`, 50, 'avanzado')
+  }
+
+  for (let local = 0; local < 10; local++) {
+    const price = 200 + local * 20
+    const firstDiscount = 10 + (local % 4) * 5
+    const secondDiscount = 5 + (local % 3) * 5
+    const afterFirstCents = Math.round(price * 100 * (100 - firstDiscount) / 100)
+    const finalCents = Math.round(afterFirstCents * (100 - secondDiscount) / 100)
+    const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`
+    item('numeric', 210 + local, 'Porcentajes encadenados', `Un artículo cuesta ${euros(price * 100)}. Primero recibe un descuento del ${firstDiscount} % y después otro del ${secondDiscount} % sobre el precio rebajado. ¿Cuál es el precio final?`, euros(finalCents), [euros(price * 100), euros(finalCents + 500), euros(finalCents - 500)], `Primero: ${euros(price * 100)} × ${100 - firstDiscount} / 100 = ${euros(afterFirstCents)}. Después se aplica el segundo descuento sobre ese precio: ${euros(afterFirstCents)} × ${100 - secondDiscount} / 100 = ${euros(finalCents)}.`, 55, 'avanzado')
+  }
+
+  for (let local = 0; local < 10; local++) {
+    const quantity = 6 + local
+    const multiplier = 2 + local % 4
+    const addition = 3 + local % 7
+    const subtraction = 4 + (local % 5) * 3
+    const result = multiplier * (quantity + addition) - subtraction
+    item('numeric', 220 + local, 'Ecuaciones de varios pasos', `A una cantidad se le suman ${addition}, el resultado se multiplica por ${multiplier} y después se restan ${subtraction}. Se obtiene ${result}. ¿Cuál era la cantidad inicial?`, String(quantity), [String(quantity - 1), String(quantity + 1), String(quantity + 2)], `Se invierten las operaciones: (${result} + ${subtraction}) ÷ ${multiplier} = ${quantity + addition}; luego ${quantity + addition} − ${addition} = ${quantity}.`, 55, 'avanzado')
+  }
+
+  for (let local = 0; local < 10; local++) {
+    const boxes = 4 + local
+    const perBox = 7 + (local % 5) * 4
+    const extra = 4 + (local % 4) * 3
+    const used = 8 + (local % 3) * 5
+    const boxedTotal = boxes * perBox
+    const remaining = boxedTotal + extra - used
+    item('numeric', 230 + local, 'Problemas con varias operaciones', `Un almacén tiene ${boxes} cajas con ${perBox} piezas cada una. Recibe ${extra} piezas sueltas y luego utiliza ${used}. ¿Cuántas piezas quedan?`, String(remaining), [String(boxedTotal), String(remaining + used), String(remaining - 1)], `Se combinan las tres cantidades: ${boxes} × ${perBox} = ${boxedTotal}; ${boxedTotal} + ${extra} − ${used} = ${remaining}.`, 55, 'avanzado')
   }
 }
 
