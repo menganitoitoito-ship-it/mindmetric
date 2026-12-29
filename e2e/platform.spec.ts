@@ -65,7 +65,7 @@ test('la evaluación completa muestra las nueve áreas y termina con un índice'
   page.on('pageerror', (error) => pageErrors.push(error.message))
   await page.goto('/')
   await page.getByRole('button', { name: /Comenzar evaluación/ }).click()
-  for (let answer = 0; answer < 18; answer++) {
+  for (let answer = 0; answer < 90; answer++) {
     await page.locator('.answer-option').first().click()
   }
   await expect(page.getByRole('heading', { name: 'Tu perfil en perspectiva.' })).toBeVisible()
