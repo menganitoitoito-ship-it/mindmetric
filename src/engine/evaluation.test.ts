@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { questions, validateBank } from '../data/questions'
+import { domains } from './types'
 import { compareResults, createSession, nextDifficulty, scoreSession, selectQuestions } from './evaluation'
 
 describe('banco de preguntas', () => {
@@ -8,11 +9,23 @@ describe('banco de preguntas', () => {
     expect(questions.filter((question) => question.source === 'generated')).toHaveLength(1800)
     expect(validateBank()).toEqual([])
     for (const question of questions) {
+      expect(question.options).toHaveLength(4)
       expect(question.correctIndex).toBeGreaterThanOrEqual(0)
       expect(question.correctIndex).toBeLessThan(question.options.length)
       expect(question.explanation.length).toBeGreaterThan(10)
       expect(question.difficultyRationale.length).toBeGreaterThan(10)
     }
+    expect(questions.filter((question) => question.options.some((option) => /^opción alternativa\b/i.test(option)))).toEqual([])
+    expect(questions.filter((question) => question.source === 'scored')).toHaveLength(200)
+    for (const domain of domains) {
+      expect(questions.filter((question) => question.domain === domain.id && question.source === 'scored')).toHaveLength(domain.id === 'logical' ? 40 : 20)
+      expect(questions.filter((question) => question.domain === domain.id && question.source === 'generated')).toHaveLength(200)
+    }
+  })
+  it('rechaza enunciados repetidos tras normalizar acentos y puntuación', () => {
+    const item = questions[0]
+    const changedPrompt = { ...item, id: `${item.id}-variant`, prompt: item.prompt.toUpperCase().replaceAll(':', ' : ') }
+    expect(validateBank([item, changedPrompt])).toContain(`Enunciado duplicado: ${changedPrompt.id}`)
   })
 })
 
@@ -22,6 +35,12 @@ describe('composición y puntuación', () => {
     expect(selected).toHaveLength(90)
     expect(new Set(selected.map((q) => q.domain)).size).toBe(9)
     expect(new Set(selected.map((q) => q.id)).size).toBe(90)
+    for (const domain of domains) {
+      const byLevel = selected.filter((question) => question.domain === domain.id)
+      expect(byLevel.filter((question) => question.difficulty === 'iniciación')).toHaveLength(3)
+      expect(byLevel.filter((question) => question.difficulty === 'intermedio')).toHaveLength(3)
+      expect(byLevel.filter((question) => question.difficulty === 'avanzado')).toHaveLength(4)
+    }
   })
   it('mantiene las soluciones del bloque numérico según una tabla de comprobación', () => {
     const expected = ['16','162','25','65','2','23','1','26','720','31','37','6,25','67','29','4','54','1440','0','38','8']
@@ -53,6 +72,24 @@ describe('composición y puntuación', () => {
     const result = scoreSession(session, picked)
     expect(result.domains[0].accuracy).toBe(50)
     expect(result.domains[0].medianMs).toBe(5400)
+  })
+  it('ignora respuestas duplicadas al puntuar una pregunta', () => {
+    const item = questions.find((question) => question.domain === 'numeric')!
+    const session = createSession([item], 'Duplicado')
+    session.answers = [
+      { questionId: item.id, selectedIndex: item.correctIndex, elapsedMs: 2000 },
+      { questionId: item.id, selectedIndex: (item.correctIndex + 1) % item.options.length, elapsedMs: 3000 }
+    ]
+    const result = scoreSession(session, [item])
+    expect(result.domains[0]).toMatchObject({ correct: 1, total: 1, accuracy: 100 })
+    expect(result.durationMs).toBe(2000)
+  })
+  it('evita que la clave de velocidad siga una alternancia de respuestas', () => {
+    const speed = questions.filter((question) => question.domain === 'speed' && question.source === 'generated')
+    const keys = speed.map((question) => question.options[question.correctIndex])
+    expect(keys.filter((key) => key === 'Sí')).toHaveLength(100)
+    expect(keys.filter((key) => key === 'No')).toHaveLength(100)
+    expect(keys.every((key, index) => index === 0 || key !== keys[index - 1])).toBe(false)
   })
 })
 

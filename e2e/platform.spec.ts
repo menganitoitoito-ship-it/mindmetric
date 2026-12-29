@@ -69,8 +69,23 @@ test('la evaluación completa muestra las nueve áreas y termina con un índice'
     await page.locator('.answer-option').first().click()
   }
   await expect(page.getByRole('heading', { name: 'Tu perfil en perspectiva.' })).toBeVisible()
+  await expect(page.getByText(/Estimación de CI simulada:/)).toBeVisible()
   await expect(page.locator('.bar-row')).toHaveCount(9)
   expect(pageErrors).toEqual([])
+})
+
+test('la prueba se puede iniciar y responder con teclado, con foco visible y progreso anunciado', async ({ page }) => {
+  await page.goto('/')
+  const start = page.getByRole('button', { name: /Comenzar evaluación/ })
+  await start.focus()
+  await expect(start).toBeFocused()
+  expect(await start.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('progressbar', { name: 'Progreso de la evaluación' })).toHaveAttribute('aria-valuenow', '0')
+  const answer = page.locator('.answer-option').first()
+  await answer.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('progressbar', { name: 'Progreso de la evaluación' })).toHaveAttribute('aria-valuenow', '1')
 })
 
 test('compara una sesión con la anterior al repetir una prueba', async ({ page }) => {

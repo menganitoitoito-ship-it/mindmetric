@@ -1,14 +1,43 @@
 import type { Difficulty, DomainId, Question } from '../engine/types'
 
 /**
- * Parallel forms for the exploratory item bank. These are generated from
- * explicit rules and parameter sets; they are not normed or clinically validated.
+ * Generated variants for the exploratory item bank. These use explicit rules
+ * and parameter sets; equivalence, norms and clinical validity are unestablished.
  */
 const generated: Question[] = []
 
+function generatedDistractors(domain: DomainId, correct: string): string[] {
+  if (domain === 'verbal') return ['animales', 'profesiones', 'alimentos', 'objetos']
+  if (domain === 'abstract') {
+    const arrows = ['↑','↗','→','↘','↓','↙','←','↖']
+    if (arrows.includes(correct)) return arrows
+    const sides = correct.match(/^(\d+) lados$/)
+    if (sides) return [String(Number(sides[1]) + 2), String(Number(sides[1]) - 2), String(Number(sides[1]) + 3)].map((value) => `${value} lados`)
+  }
+  if ((domain === 'numeric' || domain === 'flexibility' || domain === 'memory') && /^-?\d+(?:[,.]\d+)?$/.test(correct)) {
+    const value = Number(correct.replace(',', '.'))
+    return [1, -1, 2, -2, 3, -3].map((offset) => String(value + offset).replace('.', ','))
+  }
+  if (domain === 'memory') {
+    const sequence = correct.split(' – ')
+    if (sequence.length > 1 && sequence.every((part) => /^\d+$/.test(part))) {
+      return sequence.flatMap((_, index) => [1, -1, 2, -2].map((offset) => {
+        const changed = [...sequence]
+        changed[index] = String(Math.max(0, Number(changed[index]) + offset))
+        return changed.join(' – ')
+      }))
+    }
+  }
+  return []
+}
+
 function item(domain: DomainId, index: number, subcategory: string, prompt: string, correct: string, wrong: string[], explanation: string, seconds = 35) {
   const choices = [...new Set([correct, ...wrong])]
-  for (let n = 1; choices.length < 4; n++) choices.push(`Opción alternativa ${n}`)
+  for (const candidate of generatedDistractors(domain, correct)) {
+    if (choices.length === 4) break
+    if (!choices.includes(candidate)) choices.push(candidate)
+  }
+  if (choices.length !== 4) throw new Error(`El ítem ${domain}-gen-${String(index + 1).padStart(4, '0')} tiene ${choices.length} opciones únicas: ${prompt}`)
   const shift = (index * 3 + domain.length) % 4
   const options = choices.slice(0, 4)
   const rotated = options.slice(shift).concat(options.slice(0, shift))
@@ -161,7 +190,7 @@ function addAbstract() {
       const start = v % 8, step = 1 + Math.floor(v / 8)
       const seq = Array.from({length:3}, (_,n) => arrows[(start + n * step) % 8])
       const answer = arrows[(start + 3 * step) % 8]
-      item('abstract', i, 'Rotación de símbolos', `Una flecha gira ${step} posición${step === 1 ? '' : 'es'} en sentido horario cada vez: ${seq.join('  →  ')}  →  ¿?`, answer, [arrows[(start + 3 * step + 1) % 8], arrows[(start + 3 * step + 7) % 8], seq[0]], `La orientación avanza ${step} posición${step === 1 ? '' : 'es'} por paso; la siguiente es ${answer}.`, 30)
+      item('abstract', i, 'Rotación de símbolos', `Una flecha gira ${step} ${step === 1 ? 'posición' : 'posiciones'} en sentido horario cada vez: ${seq.join('  →  ')}  →  ¿?`, answer, [arrows[(start + 3 * step + 1) % 8], arrows[(start + 3 * step + 7) % 8], arrows[(start + 3 * step + 2) % 8]], `La orientación avanza ${step} ${step === 1 ? 'posición' : 'posiciones'} por paso; la siguiente es ${answer}.`, 30)
     } else if (kind === 1) {
       const start = v % shapes.length, step = 1 + Math.floor(v / shapes.length)
       const seq = [`${shapes[start]} vacío`, `${shapes[(start + step) % 8]} lleno`, `${shapes[(start + 2 * step) % 8]} vacío`, `${shapes[(start + 3 * step) % 8]} lleno`]
@@ -171,7 +200,7 @@ function addAbstract() {
       const start = 3 + v % 10, step = 1 + Math.floor(v / 10)
       const seq = Array.from({length:4}, (_,n) => polygon(start + n * step))
       const answer = polygon(start + 4 * step)
-      item('abstract', i, 'Relaciones entre formas', `Una serie aumenta el número de lados en ${step}: ${seq.join(', ')}. ¿Qué forma seguiría?`, answer, [polygon(start + 4 * step - 1), polygon(start + 4 * step + 1), seq[3]], `Cada figura añade ${step} lados; la siguiente tiene ${start + 4 * step} lados.`, 35)
+      item('abstract', i, 'Relaciones entre formas', `Una serie aumenta el número de lados en ${step}: ${seq.join(', ')}. ¿Qué forma seguiría?`, answer, [polygon(start + 4 * step - 1), polygon(start + 4 * step + 1), polygon(start + 4 * step - 2)], `Cada figura añade ${step} lados; la siguiente tiene ${start + 4 * step} lados.`, 35)
     } else if (kind === 3) {
       const start = 1 + v % 8, step = 1 + Math.floor(v / 8)
       const seq = Array.from({length:4}, (_,n) => '●'.repeat(start + n * step))
@@ -200,7 +229,7 @@ function addLogical() {
     const kind = Math.floor(i / 40), v = i % 40, row = v % 20
     if (kind === 0) {
       const category = categories[row], property = properties[row], person = people[v]
-      item('logical', i, 'Reglas universales', `Todas las ${category} de esta sala tienen ${property}. ${person} revisa una de esas ${category}. ¿Qué se deduce?`, `${person} revisa algo que tiene ${property}.`, [`${person} creó todas las ${category}.`,`Solo las ${category} tienen ${property}.`,'No se puede aplicar la regla a un caso concreto.'], `La regla se aplica a todas las ${category} de la sala, incluida la que revisa ${person}.`)
+      item('logical', i, 'Reglas universales', `Todo elemento de la categoría «${category}» en esta sala tiene ${property}. ${person} revisa un elemento de esa categoría. ¿Qué se deduce?`, `${person} revisa algo que tiene ${property}.`, [`${person} creó todos los elementos de esa categoría.`,`Solo esa categoría tiene ${property}.`,'No se puede aplicar la regla a un caso concreto.'], `La regla se aplica a cada elemento de la categoría, incluido el que revisa ${person}.`)
     } else if (kind === 1) {
       const [condition,effect] = conditionPairs[row]
       item('logical', i, 'Contraposición', `Si ${condition}, entonces ${effect}. En el caso ${v + 1} no ${effect}. ¿Qué conclusión permite la regla?`, `No se cumple que ${condition}.`, [`Se cumple que ${condition}.`,`La regla es falsa en todos los casos.`,'No se puede usar la regla en sentido inverso.'], `Si la condición siempre produce el efecto, la ausencia del efecto descarta esa condición en este caso.`)
@@ -212,7 +241,7 @@ function addLogical() {
       item('logical', i, 'Orden y relaciones', `${a} llegó antes que ${b}, y ${b} llegó antes que ${c}. ¿Quién llegó primero?`, a, [b,c,'No se puede establecer ningún orden'], `Las dos relaciones ordenan a las personas así: ${a}, ${b}, ${c}.`)
     } else {
       const category = categories[row], property = properties[row]
-      item('logical', i, 'Inclusión de conjuntos', `Todas las ${category} son elementos con ${property}. Ningún elemento con ${property} está archivado. El ejemplar ${v + 1} pertenece a una de esas ${category}. ¿Qué se sigue?`, `El ejemplar ${v + 1} no está archivado.`, [`El ejemplar ${v + 1} archivó todas las ${category}.`,`Todo elemento no archivado tiene ${property}.`,'No se puede enlazar la pertenencia con el archivo.'], `La pertenencia a ${category} implica ${property}; los elementos con esa propiedad no están archivados.`)
+      item('logical', i, 'Inclusión de conjuntos', `Todo elemento de la categoría «${category}» tiene ${property}. Ningún elemento con ${property} está archivado. El ejemplar ${v + 1} pertenece a esa categoría. ¿Qué se sigue?`, `El ejemplar ${v + 1} no está archivado.`, [`El ejemplar ${v + 1} archivó todos los elementos de esa categoría.`,`Todo elemento no archivado tiene ${property}.`,'No se puede enlazar la pertenencia con el archivo.'], `La pertenencia a la categoría implica ${property}; ningún elemento con esa propiedad está archivado.`)
     }
   }
 }
@@ -262,7 +291,7 @@ function addSpeed() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   for (let i = 0; i < 200; i++) {
     const first = `${pseudoString(i, alphabet, 7)}${i.toString(36).toUpperCase().padStart(2, '0')}`
-    const same = i % 2 === 0
+    const same = (i * 73 + 19) % 200 < 100
     const chars = [...first]
     if (!same) { const at = i % 7; chars[at] = alphabet[(alphabet.indexOf(chars[at]) + 1) % alphabet.length] }
     const second = same ? first : chars.join('')

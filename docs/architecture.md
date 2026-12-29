@@ -2,7 +2,7 @@
 
 ## Capas
 
-- `src/data/questions.ts`: banco tipado, versión `2026.1` y comprobación estructural. No consulta red.
+- `src/data/questions.ts`: banco tipado, versión `2026.2` y comprobación estructural. No consulta red.
 - `src/engine/types.ts`: tipos de pregunta, sesión, respuesta y resultados; nueve dominios visibles.
 - `src/engine/evaluation.ts`: composición determinista, regla adaptativa de referencia y cálculo de precisión/tiempos.
 - `src/engine/storage.ts`: historial, sesión activa y tema mediante claves versionadas en `localStorage`.
@@ -11,10 +11,10 @@
 
 ## Flujo
 
-1. La evaluación completa escoge diez ejercicios por área (tres iniciales, tres intermedios y cuatro avanzados) y los intercala. Una prueba individual usa la misma distribución en una sola área.
+1. La evaluación completa escoge diez ejercicios por área (tres etiquetados como iniciación, tres como intermedios y cuatro como avanzados) y los intercala. Una prueba individual usa la misma distribución en una sola área. Las etiquetas son editoriales y no calibraciones empíricas.
 2. Cada respuesta se escribe en la sesión activa local. La comparación de símbolos tiene un límite propio; el resto no descuenta por tiempo.
 3. Al concluir, se guarda la sesión y se calcula precisión por área, mediana descriptiva del tiempo y media de precisión por dominio con datos.
-4. CSV se genera localmente. El informe PDF se obtiene mediante “Guardar informe PDF” y el diálogo imprimir/guardar del navegador. La comparación entre sesiones usa solo dominios presentes en ambas y comunica cambios descriptivos de precisión.
+4. CSV se genera localmente. El informe PDF se obtiene mediante “Guardar informe PDF” y el diálogo imprimir/guardar del navegador. La comparación entre sesiones usa solo dominios presentes en ambas y comunica cambios descriptivos de precisión, aunque los ítems puedan ser distintos.
 
 ## Offline y PWA
 

@@ -8,7 +8,7 @@
 
 ## Cambios de banco
 
-Edita `src/data/questions.ts`. Mantén ID estable cuando el contenido no cambie de significado. Cada alternativa debe ser única; conserva una solución inequívoca y explica por qué. `validateBank()` y Vitest comprueban estructura, duplicados literales y respuestas indexadas.
+Edita `src/data/questions.ts`. Mantén ID estable cuando el contenido no cambie de significado. Cada pregunta debe tener cuatro alternativas únicas, una solución inequívoca y explicación. `validateBank()` y Vitest comprueban estructura y duplicados normalizados; no prueban validez psicométrica ni sustituyen la revisión editorial.
 
 ## Verificación local
 

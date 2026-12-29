@@ -17,7 +17,7 @@ export type Question = {
 }
 export type Answer = { questionId: string; selectedIndex: number | null; elapsedMs: number }
 export type Session = { id: string; startedAt: string; completedAt?: string; title: string; answers: Answer[]; questionIds: string[]; interrupted?: boolean }
-export type DomainResult = { domain: DomainId; correct: number; total: number; accuracy: number; medianMs: number; consistency: number | null }
+export type DomainResult = { domain: DomainId; correct: number; total: number; accuracy: number; medianMs: number }
 export type SessionResult = { session: Session; domains: DomainResult[]; overall: number; durationMs: number }
 
 export const domains: { id: DomainId; name: string; short: string; description: string; icon: string }[] = [

@@ -50,7 +50,7 @@ add('verbal', (i) => ['Relaciones semánticas','Definiciones y vocabulario','Ana
  ['Brújula es a orientación como termómetro es a…', 'temperatura', 'distancia', 'velocidad', 'La brújula indica orientación; el termómetro mide temperatura.'],
  ['¿Qué palabra expresa mejor lo contrario de “efímero”?', 'duradero', 'repentino', 'frágil', 'Efímero significa de corta duración; duradero es su opuesto.'],
  ['Semilla es a árbol como plano es a…', 'edificio', 'arquitecto', 'papel', 'La semilla puede desarrollarse en árbol; el plano guía la construcción de un edificio.'],
- ['¿Cuál no pertenece al grupo por su significado?', 'hipótesis', 'conjetura', 'suposición', 'Conjetura y suposición son ideas tentativas; hipótesis es una propuesta explicativa que puede contrastarse.'],
+ ['¿Qué término suele designar una explicación provisional que puede contrastarse?', 'hipótesis', 'opinión personal', 'dato ya comprobado', 'Una hipótesis es una explicación provisional que puede ponerse a prueba; una opinión personal o un dato comprobado no cumplen esa función.'],
  ['¿Qué relación comparten “archivo” y “biblioteca”?', 'ambos organizan información para consultarla', 'ambos producen electricidad', 'ambos describen una emoción', 'Un archivo y una biblioteca conservan y organizan materiales para consulta.'],
  ['Pétalo es a flor como capítulo es a…', 'libro', 'lectura', 'biblioteca', 'El pétalo forma parte de una flor; el capítulo forma parte de un libro.'],
  ['¿Qué palabra se aproxima más a “matizar”?', 'introducir una distinción sutil', 'repetir exactamente', 'eliminar por completo', 'Matizar consiste en precisar o añadir diferencias de tono.'],
@@ -101,7 +101,7 @@ add('memory', (i) => ['Memoria secuencial','Memoria de trabajo verbal','Recupera
  ['Intercambia el primer y el último símbolo: círculo – triángulo – cuadrado.', 'cuadrado – triángulo – círculo', 'triángulo – círculo – cuadrado', 'círculo – cuadrado – triángulo', 'El intercambio afecta a los extremos y deja el centro en su posición.'],
  ['Recuerda 3 – 8 – 5 – 1 y responde con los dos últimos en orden inverso.', '1 – 5', '5 – 1', '8 – 3', 'Los dos últimos son 5 y 1; al invertirlos quedan 1 y 5.'],
  ['Sustituye cada vocal por la siguiente vocal en este ciclo a-e-i-o-u-a: E – O – A.', 'I – U – E', 'A – E – O', 'I – O – E', 'En el ciclo indicado, E→I, O→U y A→E.'],
- ['¿Qué posición ocupa el 7 en 4 – 7 – 2 – 7 – 9, contando desde la izquierda?', 'segunda', 'tercera', 'cuarta', 'La primera aparición del 7 está en la segunda posición.'],
+ ['En 4 – 7 – 2 – 7 – 9, ¿en qué posición aparece por primera vez el 7?', 'segunda', 'tercera', 'cuarta', 'Al recorrer la secuencia desde el inicio, el primer 7 aparece en la segunda posición.'],
  ['Empieza en 10 y aplica «resta 3, luego duplica» una vez.', '14', '7', '17', '10−3=7 y 7×2=14.'],
  ['Reordena M – R – A alfabéticamente.', 'A – M – R', 'M – A – R', 'R – M – A', 'El orden alfabético de esas letras es A, M y R.'],
  ['A la secuencia 2 – 5 – 8 añádele mentalmente 1 a cada número y léela al revés.', '9 – 6 – 3', '3 – 6 – 9', '8 – 5 – 2', 'Primero queda 3–6–9; al invertir, 9–6–3.'],
@@ -263,12 +263,14 @@ export function validateBank(items: Question[] = questions): string[] {
   for (const q of items) {
     if (ids.has(q.id)) errors.push(`ID duplicado: ${q.id}`)
     ids.add(q.id)
-    const prompt = q.prompt.trim().toLocaleLowerCase('es')
+    const prompt = q.prompt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').replace(/[^\p{L}\p{N}\p{S}–-]+/gu, ' ').trim()
     if (prompts.has(prompt)) errors.push(`Enunciado duplicado: ${q.id}`)
     prompts.add(prompt)
-    if (q.options.length < 2 || new Set(q.options).size !== q.options.length) errors.push(`Opciones inválidas: ${q.id}`)
-    if (q.correctIndex < 0 || q.correctIndex >= q.options.length) errors.push(`Respuesta inválida: ${q.id}`)
+    if (!q.prompt.trim()) errors.push(`Falta enunciado: ${q.id}`)
+    if (q.options.length !== 4 || new Set(q.options).size !== q.options.length || q.options.some((option) => !option.trim() || /^opción alternativa\b/i.test(option))) errors.push(`Opciones inválidas: ${q.id}`)
+    if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) errors.push(`Respuesta inválida: ${q.id}`)
     if (!q.explanation.trim()) errors.push(`Falta explicación: ${q.id}`)
+    if (!Number.isFinite(q.recommendedSeconds) || q.recommendedSeconds <= 0) errors.push(`Tiempo inválido: ${q.id}`)
   }
   return errors
 }

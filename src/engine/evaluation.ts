@@ -41,9 +41,14 @@ export function nextDifficulty(current: Question, correct: boolean, streak: numb
 
 export function scoreSession(session: Session, items: Question[] = questions): SessionResult {
   const byId = new Map(items.map((q) => [q.id, q]))
+  const firstAnswerById = new Map<Answer['questionId'], Answer>()
+  for (const answer of session.answers) {
+    if (byId.has(answer.questionId) && !firstAnswerById.has(answer.questionId)) firstAnswerById.set(answer.questionId, answer)
+  }
+  const answers = [...firstAnswerById.values()]
   const domainResults: DomainResult[] = []
   for (const domain of domains) {
-    const domainAnswers = session.answers.filter((answer) => byId.get(answer.questionId)?.domain === domain.id)
+    const domainAnswers = answers.filter((answer) => byId.get(answer.questionId)?.domain === domain.id)
     if (!domainAnswers.length) continue
     const scored = domainAnswers.map((answer) => ({
       correct: answer.selectedIndex === byId.get(answer.questionId)?.correctIndex,
@@ -58,12 +63,11 @@ export function scoreSession(session: Session, items: Question[] = questions): S
       correct: scored.filter((x) => x.correct).length,
       total: scored.length,
       accuracy: Math.round(scored.filter((x) => x.correct).length / scored.length * 100),
-      medianMs,
-      consistency: scored.length >= 3 ? Math.round((1 - Math.sqrt(scored.reduce((sum, x) => sum + (Number(x.correct) - scored.filter((y) => y.correct).length / scored.length) ** 2, 0) / scored.length) * 2) * 100) : null
+      medianMs
     })
   }
   const overall = domainResults.length ? Math.round(domainResults.reduce((sum, d) => sum + d.accuracy, 0) / domainResults.length) : 0
-  const durationMs = session.answers.reduce((sum, answer) => sum + Math.max(0, answer.elapsedMs), 0)
+  const durationMs = answers.reduce((sum, answer) => sum + Math.max(0, answer.elapsedMs), 0)
   return { session, domains: domainResults, overall, durationMs }
 }
 

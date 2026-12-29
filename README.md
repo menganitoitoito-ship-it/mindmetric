@@ -6,8 +6,8 @@ Aplicación web progresiva en español para explorar capacidades cognitivas medi
 
 - Interfaz responsive con modo claro y oscuro.
 - Biblioteca de nueve áreas y evaluación breve equilibrada.
-- Banco local versionado con 2.000 ejercicios: 200 preguntas base y 1.800 formas paralelas generadas por reglas, todas con explicación.
-- Corrección automática, dificultad orientativa y límite de tiempo solo para comparaciones de símbolos.
+- Banco local versionado con 2.000 ejercicios: 200 preguntas base y 1.800 variantes generadas por reglas. Su equivalencia no está comprobada.
+- Corrección automática, niveles editoriales sin calibración empírica y límite de tiempo solo para comparaciones de símbolos.
 - Guardado y recuperación local, historial, comparación descriptiva entre sesiones y borrado de datos.
 - Informe con barras, mapa SVG, revisión de respuestas y exportación CSV.
 - Vista de impresión preparada para guardar el informe en PDF desde el navegador.
@@ -39,7 +39,7 @@ npm run test:all
 npm run preview
 ```
 
-Vitest valida la clave editorial explícita de las 200 preguntas base, el banco de 2.000, la composición de 90 preguntas, puntuación y comparación entre sesiones. Playwright prueba Chromium de escritorio y un viewport móvil: PWA/offline, reanudación, resultados, explicaciones, modo oscuro y navegación móvil. El build comprueba tipos estrictos y genera el service worker.
+Vitest valida estructura, claves indexadas, selección y puntuación; esto no acredita validez psicométrica. Playwright prueba Chromium de escritorio y un viewport móvil: PWA/offline, reanudación, resultados, explicaciones, teclado, modo oscuro y navegación móvil. El [informe de auditoría](docs/audit-report.md) detalla hallazgos, límites y resultados de esta ejecución.
 
 ## Publicación
 
@@ -71,4 +71,4 @@ docs/                     Arquitectura, puntuación, esquema y calidad
 - React + TypeScript + Vite. El sistema visual usa CSS propio para mantener dependencias pequeñas y controlar accesibilidad/responsive.
 - Gráficos SVG propios y CSV nativo; la generación PDF usa el diálogo de impresión del sistema, evitando una dependencia de PDF en este piloto.
 - Datos locales versionados; no se añade backend hasta que exista una necesidad y una decisión informada sobre privacidad.
-- La adaptación queda documentada como regla del motor, pero la primera versión utiliza conjuntos fijos equilibrados para que las sesiones se puedan comparar con cautela.
+- La adaptación queda documentada como regla del motor, pero la primera versión utiliza conjuntos fijos. Las diferencias entre sesiones son descriptivas; no hay equivalencia demostrada entre formularios.
